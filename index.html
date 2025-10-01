@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Generator</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box;}
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background:#0f172a; color:#fff;
+      line-height:1.6;
+    }
+    h1,h2,h3 {margin-bottom:10px;}
+    a {color:#38bdf8; text-decoration:none;}
+    ul {list-style:disc; margin-left:20px;}
+
+    /* ===== Header Hero ===== */
+    header.hero {
+      height:60vh;
+      display:flex; flex-direction:column;
+      justify-content:center; align-items:center;
+      text-align:center;
+      background: linear-gradient(135deg,#0f172a,#1e293b);
+      padding:20px;
+    }
+    header.hero h1 {font-size:42px; margin-bottom:10px;}
+    header.hero h1 span {color:#38bdf8;}
+    header.hero h3 {font-size:20px; font-weight:400; color:#ddd;}
+
+    /* ===== Form Section ===== */
+    section.form-section {
+      background:#1e293b; padding:30px; border-radius:12px;
+      max-width:900px; margin:30px auto;
+    }
+    section.form-section h2 {color:#38bdf8; margin-bottom:15px;}
+    label {display:block; margin-top:12px; font-weight:600;}
+    input, textarea {
+      width:100%; padding:10px; margin-top:4px;
+      border:none; border-radius:6px;
+    }
+    button {
+      margin-top:15px; padding:12px 20px;
+      background:#38bdf8; color:#0f172a; border:none; border-radius:6px;
+      cursor:pointer; font-weight:600;
+    }
+    button:hover {opacity:0.9;}
+
+    /* ===== Portfolio Preview ===== */
+    #portfolioOutput {max-width:1000px; margin:40px auto;}
+    .card {
+      background:#1e293b; padding:25px; border-radius:12px;
+      margin-bottom:20px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    }
+    .card h2 {color:#38bdf8; margin-bottom:10px;}
+    .list li {margin-bottom:6px;}
+    .contact p {margin:6px 0;}
+  </style>
+</head>
+<body>
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <h1 id="heroName">Your Name</h1>
+    <h3 id="heroRole">Your Profession / Role</h3>
+  </header>
+
+  <!-- Input Form -->
+  <section class="form-section">
+    <h2>Enter Your Details</h2>
+    <form id="portfolioForm">
+      <label>Full Name:</label>
+      <input type="text" id="name" required>
+
+      <label>Profession / Role:</label>
+      <input type="text" id="role" required>
+
+      <label>About Me:</label>
+      <textarea id="about" required></textarea>
+
+      <label>Education (each entry new line: Degree, College, Year):</label>
+      <textarea id="education"></textarea>
+
+      <label>Projects (each entry new line: Title - Short description):</label>
+      <textarea id="projects"></textarea>
+
+      <label>Experience:</label>
+      <textarea id="experience"></textarea>
+
+      <label>Achievements / Certifications (new line for each):</label>
+      <textarea id="achievements"></textarea>
+
+      <h3>Contact</h3>
+      <label>Email:</label>
+      <input type="email" id="email" required>
+
+      <label>Phone:</label>
+      <input type="text" id="phone">
+
+      <label>LinkedIn:</label>
+      <input type="text" id="linkedin">
+
+      <label>GitHub:</label>
+      <input type="text" id="github">
+
+      <button type="submit">Generate Portfolio</button>
+    </form>
+  </section>
+
+  <!-- Portfolio Output -->
+  <section id="portfolioOutput" style="display:none;">
+    <div class="card">
+      <h2>About Me</h2>
+      <p id="outAbout"></p>
+    </div>
+
+    <div class="card">
+      <h2>Education</h2>
+      <ul class="list" id="outEducation"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Projects</h2>
+      <ul class="list" id="outProjects"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Experience</h2>
+      <p id="outExperience"></p>
+    </div>
+
+    <div class="card">
+      <h2>Achievements</h2>
+      <ul class="list" id="outAchievements"></ul>
+    </div>
+
+    <div class="card contact">
+      <h2>Contact</h2>
+      <p>Email: <span id="outEmail"></span></p>
+      <p>Phone: <span id="outPhone"></span></p>
+      <p>LinkedIn: <a id="outLinkedIn" href="#" target="_blank"></a></p>
+      <p>GitHub: <a id="outGitHub" href="#" target="_blank"></a></p>
+    </div>
+
+    <button id="downloadBtn">Download Portfolio</button>
+  </section>
+
+  <script>
+    const form = document.getElementById("portfolioForm");
+    const output = document.getElementById("portfolioOutput");
+    let portfolioData = {};
+
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+
+      // Collect form data
+      portfolioData.name = document.getElementById("name").value;
+      portfolioData.role = document.getElementById("role").value;
+      portfolioData.about = document.getElementById("about").value;
+      portfolioData.education = document.getElementById("education").value.split("\n");
+      portfolioData.projects = document.getElementById("projects").value.split("\n");
+      portfolioData.experience = document.getElementById("experience").value;
+      portfolioData.achievements = document.getElementById("achievements").value.split("\n");
+      portfolioData.email = document.getElementById("email").value;
+      portfolioData.phone = document.getElementById("phone").value;
+      portfolioData.linkedin = document.getElementById("linkedin").value;
+      portfolioData.github = document.getElementById("github").value;
+
+      // Update hero
+      document.getElementById("heroName").innerText = portfolioData.name;
+      document.getElementById("heroRole").innerText = portfolioData.role;
+
+      // Update sections
+      document.getElementById("outAbout").innerText = portfolioData.about;
+
+      const eduContainer = document.getElementById("outEducation");
+      eduContainer.innerHTML = "";
+      portfolioData.education.forEach(e=>{
+        if(e.trim()!==""){ 
+          let li = document.createElement("li");
+          li.innerText = e.trim();
+          eduContainer.appendChild(li);
+        }
+      });
+
+      const projContainer = document.getElementById("outProjects");
+      projContainer.innerHTML = "";
+      portfolioData.projects.forEach(p=>{
+        if(p.trim()!==""){ 
+          let li = document.createElement("li");
+          li.innerText = p.trim();
+          projContainer.appendChild(li);
+        }
+      });
+
+      document.getElementById("outExperience").innerText = portfolioData.experience || "—";
+
+      const achContainer = document.getElementById("outAchievements");
+      achContainer.innerHTML = "";
+      portfolioData.achievements.forEach(a=>{
+        if(a.trim()!==""){ 
+          let li = document.createElement("li");
+          li.innerText = a.trim();
+          achContainer.appendChild(li);
+        }
+      });
+
+      document.getElementById("outEmail").innerText = portfolioData.email;
+      document.getElementById("outPhone").innerText = portfolioData.phone;
+      document.getElementById("outLinkedIn").innerText = portfolioData.linkedin;
+      document.getElementById("outLinkedIn").href = portfolioData.linkedin;
+      document.getElementById("outGitHub").innerText = portfolioData.github;
+      document.getElementById("outGitHub").href = portfolioData.github;
+
+      // Show output
+      output.style.display = "block";
+      output.scrollIntoView({behavior:"smooth"});
+
+      // Attach Download Button event after portfolio is generated
+      const downloadBtn = document.getElementById("downloadBtn");
+      downloadBtn.onclick = function(){
+        const htmlContent = `
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>${portfolioData.name}'s Portfolio</title>
+<style>
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#fff;line-height:1.6;padding:20px;}
+h1,h2{color:#38bdf8;}
+.card{background:#1e293b;padding:20px;border-radius:10px;margin-bottom:20px;}
+</style>
+</head><body>
+<h1 style="text-align:center;">${portfolioData.name}</h1>
+<h3 style="text-align:center; color:#ddd;">${portfolioData.role}</h3>
+<div class="card"><h2>About Me</h2><p>${portfolioData.about}</p></div>
+<div class="card"><h2>Education</h2><ul>${portfolioData.education.map(e=>`<li>${e}</li>`).join("")}</ul></div>
+<div class="card"><h2>Projects</h2><ul>${portfolioData.projects.map(p=>`<li>${p}</li>`).join("")}</ul></div>
+<div class="card"><h2>Experience</h2><p>${portfolioData.experience}</p></div>
+<div class="card"><h2>Achievements</h2><ul>${portfolioData.achievements.map(a=>`<li>${a}</li>`).join("")}</ul></div>
+<div class="card"><h2>Contact</h2>
+<p>Email: ${portfolioData.email}</p>
+<p>Phone: ${portfolioData.phone}</p>
+<p>LinkedIn: <a href="${portfolioData.linkedin}" target="_blank">${portfolioData.linkedin}</a></p>
+<p>GitHub: <a href="${portfolioData.github}" target="_blank">${portfolioData.github}</a></p>
+</div>
+</body></html>
+        `;
+
+        const blob = new Blob([htmlContent], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${portfolioData.name.replace(/\s+/g,"_")}_portfolio.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+    });
+  </script>
+
+</body>
+</html>
